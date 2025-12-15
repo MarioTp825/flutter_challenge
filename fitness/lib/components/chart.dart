@@ -23,8 +23,8 @@ class DoughnutChart extends StatelessWidget {
           return Column(
             children: [
               SizedBox(
-                width: 90,
-                height: 90,
+                width: 65,
+                height: 65,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [

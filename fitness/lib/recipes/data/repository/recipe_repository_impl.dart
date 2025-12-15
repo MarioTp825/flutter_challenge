@@ -37,6 +37,8 @@ class RecipeRepositoryImpl implements RecipeRepository {
             .toList();
       }
 
+      _fetchDetailsInBackground(result);
+
       return Success(_mapToDomain(result));
     } catch (e) {
       return Failure(e.toString());
@@ -89,15 +91,15 @@ class RecipeRepositoryImpl implements RecipeRepository {
   }
 
   void _fetchDetailsInBackground(List<RecipeModel> recipes) {
-    for (final recipe in recipes) {
-      _remoteDataSource
-          .getRecipeDetails(recipe.id)
-          .then((details) {
-            _localDataSource.saveRecipes([details]);
-          })
-          .catchError((_) {
-            // Ignore detail fetch errors
-          });
+    final limit = recipes.length > 3 ? 2 : recipes.length;
+    final fetchingDetails = recipes.sublist(0, limit);
+    for (final recipe in fetchingDetails) {
+      _networkBoundResource.getData(
+        remoteCall: () => _remoteDataSource.getRecipeDetails(recipe.id),
+        localCall: () => _localDataSource.getRecipeDetails(recipe.id),
+        saveCall: (recipes) => _localDataSource.saveRecipes([recipes]),
+        forceCache: true,
+      );
     }
   }
 
