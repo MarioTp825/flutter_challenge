@@ -27,6 +27,7 @@ class RecipeRepositoryImpl implements RecipeRepository {
         remoteCall: () => _remoteDataSource.getRecipes(category),
         localCall: () => _localDataSource.getRecipes(category),
         saveCall: (recipes) => _localDataSource.saveRecipes(recipes),
+        forceCache: true,
       );
 
       var result = remoteRecipes;
